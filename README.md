@@ -71,7 +71,7 @@ src/
 ## Despliegue en Vercel
 
 1. Importa el repo de GitHub en https://vercel.com/new.
-2. Vercel detecta **Next.js** automáticamente. No hace falta configurar nada.
+2. `vercel.json` fija el framework en **Next.js**, así que funciona aunque el proyecto de Vercel se haya creado antes con otro preset. No escribas a mano un Output Directory en Settings.
 3. Deploy.
 
 Los mapas usan los tiles públicos de OpenStreetMap, que son adecuados para un prototipo. Para producción conviene un proveedor con API key (MapTiler, Mapbox, Google Maps).
