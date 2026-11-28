@@ -1,3 +1,0 @@
-import {View,Text,StyleSheet,ViewStyle} from 'react-native'; import {colors,radius,spacing} from '../theme/theme';
-export function BottomSheet({children,style}:{children:React.ReactNode;style?:ViewStyle}){return <View style={[s.sheet,style]}><View style={s.handle}/>{children}</View>}
-const s=StyleSheet.create({sheet:{position:'absolute',left:0,right:0,bottom:0,backgroundColor:colors.white,borderTopLeftRadius:radius.lg,borderTopRightRadius:radius.lg,padding:spacing.md,paddingBottom:spacing.lg,shadowColor:'#000',shadowOpacity:.16,shadowRadius:16,elevation:10},handle:{width:44,height:5,borderRadius:99,backgroundColor:'#CCD6E2',alignSelf:'center',marginBottom:10}});

@@ -1,2 +1,0 @@
-import {View,Text} from 'react-native'; import {Ionicons} from '@expo/vector-icons'; import {colors,spacing} from '../theme/theme';
-export function InfoRow({icon,label,value}:{icon:any;label:string;value:string}){return <View style={{height:48,flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderBottomColor:'#EDF1F6'}}><Ionicons name={icon} size={20} color={colors.primary}/><Text style={{width:92,marginLeft:10,color:colors.muted}}>{label}</Text><Text style={{flex:1,textAlign:'right',fontWeight:'700',color:colors.text}}>{value}</Text></View>}

@@ -1,41 +1,22 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is a **Next.js (App Router) + TypeScript** mobile-first web app (Blitzpark). There is no React Native or Expo.
 
-## Expo has changed — do not trust your training data
+## Next.js has changed — do not trust your training data
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
-
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Read the version of `next` in `package.json` and check the bundled docs in `node_modules/next/dist/docs/` before using an API you are unsure about.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npm run dev        # dev server on http://localhost:3000
+npm run build      # production build (must pass before declaring work done)
+npm run typecheck  # tsc --noEmit
 ```
 
-Run lint and typecheck before declaring any task done.
+## Conventions
 
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Routes live in `src/app/<ruta>/page.tsx` (Spanish route names). Non-route code goes in `src/components`, `src/lib`, `src/services`, `src/store`, `src/constants`, `src/data`.
+- Screens are client components (`"use client"`). Flow state lives in the Zustand store (`src/store/useBlitzparkStore.ts`), persisted to sessionStorage and rehydrated in `PhoneFrame`.
+- The map is Leaflet via `react-leaflet`, loaded with `next/dynamic` and `ssr: false` (`src/components/map/Map.tsx`). Never import Leaflet from a server component.
+- Styles are plain CSS in `src/app/globals.css` with CSS variables. Design for a 375–430 px wide viewport first, with touch targets of at least 48 px.
+- UI text is in Spanish. The product English labels (BOOK NOW!, You've arrived!, Watch out!, Checkout?) stay as they are.
+- No real payments, credentials or API keys. Everything external is mocked.

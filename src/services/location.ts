@@ -1,16 +1,24 @@
-import {Platform} from 'react-native';
-import {APP_CONFIG} from '../constants/config';
-export async function getLocation() {
-  if (Platform.OS==='web') {
-    return new Promise<{latitude:number;longitude:number}>((resolve)=>{
-      if (!navigator.geolocation) return resolve(APP_CONFIG.defaultLocation);
-      const timer=setTimeout(()=>resolve(APP_CONFIG.defaultLocation),APP_CONFIG.locationTimeoutMs);
-      navigator.geolocation.getCurrentPosition(p=>{clearTimeout(timer);resolve({latitude:p.coords.latitude,longitude:p.coords.longitude})},()=>{clearTimeout(timer);resolve(APP_CONFIG.defaultLocation)},{enableHighAccuracy:true,timeout:APP_CONFIG.locationTimeoutMs});
-    });
-  }
-  const Location=await import('expo-location');
-  const {status}=await Location.requestForegroundPermissionsAsync();
-  if(status!=='granted') return APP_CONFIG.defaultLocation;
-  const pos=await Location.getCurrentPositionAsync({});
-  return {latitude:pos.coords.latitude,longitude:pos.coords.longitude};
+import { APP_CONFIG } from "@/constants/config";
+import type { LatLng } from "@/lib/geo";
+
+export type LocationResult = { position: LatLng; fallback: boolean };
+
+/** Geolocalización del navegador con fallback a CDMX (requiere HTTPS en producción). */
+export function getLocation(): Promise<LocationResult> {
+  return new Promise((resolve) => {
+    const fallback = () => resolve({ position: APP_CONFIG.defaultLocation, fallback: true });
+    if (typeof navigator === "undefined" || !navigator.geolocation) return fallback();
+    const timer = setTimeout(fallback, APP_CONFIG.locationTimeoutMs);
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        clearTimeout(timer);
+        resolve({ position: { latitude: p.coords.latitude, longitude: p.coords.longitude }, fallback: false });
+      },
+      () => {
+        clearTimeout(timer);
+        fallback();
+      },
+      { enableHighAccuracy: true, timeout: APP_CONFIG.locationTimeoutMs, maximumAge: 60000 },
+    );
+  });
 }

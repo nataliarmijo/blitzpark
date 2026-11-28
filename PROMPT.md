@@ -1,4 +1,4 @@
-# Prompt — Blitzpark (prototipo funcional de app móvil)
+# Prompt — Blitzpark (plataforma web mobile-first)
 
 > Copia todo lo que está debajo de la línea y pégalo en el chat de tu asistente de IA en VS Code (Claude Code, Copilot Chat, Cursor, etc.).
 
@@ -6,7 +6,7 @@
 
 ## Rol y objetivo
 
-Actúa como un desarrollador senior mobile y diseñador UX/UI. Construye un **prototipo funcional, descargable y navegable** de **Blitzpark**, una app móvil para que un conductor **encuentre y reserve rápidamente un cajón (slot) de estacionamiento** cerca de su ubicación o destino mientras maneja.
+Actúa como un desarrollador senior frontend y diseñador UX/UI. Construye un **prototipo funcional y navegable** de **Blitzpark**, una plataforma web orientada a celulares para que un conductor **encuentre y reserve rápidamente un cajón (slot) de estacionamiento** cerca de su ubicación o destino mientras maneja.
 
 - **Usuario:** conductor de vehículo.
 - **Historia de usuario:** "Yo, como conductor, quiero encontrar estacionamiento rápidamente mientras conduzco al lugar."
@@ -15,37 +15,22 @@ Actúa como un desarrollador senior mobile y diseñador UX/UI. Construye un **pr
 
 ## Stack técnico
 
-- **Expo (React Native) + TypeScript**, con **Expo Router** para la navegación basada en archivos. **Debe funcionar en web** (`react-native-web`), porque el prototipo se publicará en **Vercel** para compartirlo con un link. También debe seguir corriendo en iOS y Android.
-- **Mapas multiplataforma:** `react-native-maps` **no funciona en web**. Crea un componente `src/components/Map` con archivos específicos por plataforma:
-  - `Map.native.tsx` → `react-native-maps`.
-  - `Map.web.tsx` → **Leaflet** (`react-leaflet` + `leaflet`) con tiles gratuitos de OpenStreetMap o CARTO "Voyager" (sin API key). Importa `leaflet/dist/leaflet.css` y carga Leaflet solo en cliente, para evitar errores de `window is not defined` al exportar.
-  - Ambas versiones exponen la misma API: centro, pines con etiqueta (slots y precio), polilíneas (sólida y punteada), punto del usuario y `animateTo`.
-- Ubicación: `expo-location`. En web usa la geolocalización del navegador (Vercel sirve por HTTPS, que es obligatorio para pedirla). Si se niega el permiso o tarda más de 5 s, usa la ubicación por defecto en CDMX.
-- QR: `react-native-qrcode-svg` + `react-native-svg` (ambos funcionan en web). Íconos: `@expo/vector-icons`.
-- No uses módulos que solo existan en nativo (cámara, notificaciones, mapas nativos) sin un fallback `.web.tsx`.
-- Estado global ligero con **Zustand** (o React Context) para el flujo de reserva.
-- **Sin backend:** usa datos mock en `/src/data` (estacionamientos, slots, precios, ratings, coordenadas, imágenes) y servicios simulados (`/src/services`) con latencias falsas, de modo que luego se puedan reemplazar por una API real.
-- Estructura sugerida: `app/` (pantallas), `src/components`, `src/theme`, `src/data`, `src/services`, `src/store`, `src/constants`.
-- Debe correr con `npx expo start` en Expo Go (iOS y Android) y con `npx expo start --web` en el navegador.
+- **Plataforma web mobile-first con Next.js (App Router) + TypeScript.** No usar React Native ni Expo. Se publica en **Vercel** para compartirla con un link.
+- Rutas en `src/app/<ruta>/page.tsx` (nombres en español: `/`, `/inicio`, `/buscar`, `/detalle`, `/ruta`, `/llegada`, `/guia`, `/estancia`, `/pago`, `/salida`). Las pantallas son client components.
+- **Mapa:** Leaflet (`react-leaflet` + `leaflet`) con tiles públicos de OpenStreetMap (sin API key). Cárgalo con `next/dynamic` y `ssr: false`, e importa `leaflet/dist/leaflet.css` en el layout. Un solo componente `Map` con: centro, pines con etiqueta (slots y precio), pin rojo, polilíneas (sólida y punteada), punto del usuario, destino y `fitTo`.
+- Ubicación: `navigator.geolocation` (requiere HTTPS o localhost). Si se niega el permiso o tarda más de 5 s, usa CDMX.
+- QR: `qrcode.react`. Íconos: `lucide-react`. Tipografía: Inter con `next/font`.
+- Estado del flujo con **Zustand**, persistido en `sessionStorage` para que recargar no rompa el viaje.
+- **Sin backend:** datos mock en `src/data` y servicios en `src/services`, para reemplazarlos luego por una API real.
+- Estilos: CSS plano con variables (`src/app/globals.css`), diseñado primero para 375–430 px de ancho.
 
 ## Publicación en Vercel (obligatorio)
 
-- En `app.json`, configura `"web": { "bundler": "metro", "output": "single" }` (SPA), además de `name`, `slug` y el favicon de Blitzpark.
-- En `package.json`, agrega el script `"build": "expo export -p web"`. La salida queda en `dist/`.
-- Agrega un `vercel.json` en la raíz:
-  ```json
-  {
-    "buildCommand": "npx expo export -p web",
-    "outputDirectory": "dist",
-    "installCommand": "npm install",
-    "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-  }
-  ```
-  El rewrite es necesario para que las rutas de Expo Router no den 404 al recargar o al abrir un link directo.
-- **Vista móvil en escritorio:** en web, si el ancho es mayor a 500 px, muestra la app dentro de un marco de teléfono centrado (máx. 430 × 900 px, con esquinas redondeadas y sombra) sobre un fondo neutro. En celular, la app ocupa toda la pantalla. Usa `100dvh` y respeta los safe areas.
-- Los gestos (deslizar para iniciar, bottom sheet) también deben funcionar con mouse y trackpad. Agrega un botón o tap de respaldo para el swipe del splash.
-- Las imágenes mock deben ser locales (en `assets/`) o URLs públicas estables, sin depender de APIs con llaves.
-- Verifica que `npm run build` termine sin errores ni warnings de módulos faltantes antes de dar por terminado.
+- Vercel detecta Next.js automáticamente: no hace falta `vercel.json`.
+- **Vista móvil en escritorio:** si el ancho es mayor a 500 px, muestra la app dentro de un marco de teléfono centrado (máx. 430 × 900 px, con esquinas redondeadas y sombra). En celular, la app ocupa toda la pantalla. Usa `100dvh` y respeta los safe areas.
+- Los gestos (deslizar para iniciar, bottom sheet) también deben funcionar con mouse y teclado, con un botón de respaldo.
+- Imágenes mock locales o en URLs públicas estables, sin APIs con llaves.
+- Verifica que `npm run build` termine sin errores antes de dar por terminado.
 
 ## Dirección visual (sin branding definido)
 
@@ -115,7 +100,7 @@ Mapa con la ruta más corta a la salida más próxima y un **nuevo QR de salida*
 
 ## Requisitos transversales
 
-- Animaciones y transiciones suaves (Reanimated o Animated) en el splash, el bottom sheet y los cambios de cámara del mapa.
+- Animaciones y transiciones suaves con CSS en el splash, el bottom sheet y los cambios de cámara del mapa.
 - Estados de carga (skeletons), estado vacío ("No hay lugares cerca, amplía el radio") y manejo del permiso de ubicación denegado (usa una ubicación por defecto, como CDMX).
 - Textos en español, centralizados en `src/constants/strings.ts` (los textos en inglés definidos, como "BOOK NOW!", "You've arrived!", "Watch out!" o "Checkout?", se mantienen tal cual).
 - Componentes reutilizables: `PrimaryButton`, `OptionCard`, `InfoRow`, `BottomSheet`, `QRCard`, `MapPin`, `Header`.
@@ -126,5 +111,5 @@ Mapa con la ruta más corta a la salida más próxima y un **nuevo QR de salida*
 
 1. Primero, propón el árbol de carpetas y la lista de dependencias.
 2. Luego genera el código pantalla por pantalla en orden (1 → 11), asegurando que el flujo completo sea navegable de punta a punta con datos mock.
-3. Al terminar cada bloque, indica cómo probarlo en el navegador (`npx expo start --web`) y en Expo Go.
-4. Al final, confirma que `npm run build` genera `dist/` correctamente y explica en el README cómo desplegar en Vercel: importar el repo de GitHub con el preset "Other". `vercel.json` ya define el build y la salida.
+3. Al terminar cada bloque, indica cómo probarlo con `npm run dev`, en el navegador con vista móvil y en el celular.
+4. Al final, confirma que `npm run build` termina sin errores y explica en el README cómo desplegar en Vercel: importar el repo de GitHub; el preset Next.js se detecta solo.
