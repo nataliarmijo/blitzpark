@@ -1,0 +1,1 @@
+export type MapProps={center:{latitude:number;longitude:number};zoom?:number;pins?:any[];solidRoute?:any[];dashedRoute?:any[];userLocation?:{latitude:number;longitude:number};onPinPress?:(pin:any)=>void};
